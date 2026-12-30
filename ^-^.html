@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đồ Thị Trái Tim Nghệ Thuật - Cre: TrungThanh</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Quicksand:wght@500;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Quicksand', sans-serif;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 12px;
+    background:
+      radial-gradient(circle at 18% 15%, rgba(255, 182, 206, 0.55), transparent 42%),
+      radial-gradient(circle at 85% 82%, rgba(244, 114, 182, 0.35), transparent 45%),
+      linear-gradient(145deg, #2b0d1b 0%, #4b152d 52%, #240915 100%);
+    overflow-x: hidden;
+    color: #3b1024;
+  }
+  #bgHearts {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .card {
+    width: 620px;
+    max-width: 96vw;
+    background: linear-gradient(180deg, #fff9fb 0%, #fff1f6 100%);
+    border-radius: 30px;
+    padding: 20px 24px 18px;
+    box-shadow:
+      0 28px 80px rgba(0, 0, 0, 0.55),
+      inset 0 0 0 2px rgba(244, 114, 182, 0.45),
+      inset 0 0 0 8px rgba(255, 255, 255, 0.7);
+    position: relative;
+    z-index: 2;
+  }
+  .corner-rose {
+    position: absolute;
+    width: 88px;
+    height: 88px;
+    pointer-events: none;
+    z-index: 4;
+    filter: drop-shadow(0 6px 12px rgba(136, 19, 55, 0.25));
+  }
+  .corner-rose.tl { top: -18px; left: -18px; transform: rotate(-12deg); }
+  .corner-rose.tr { top: -18px; right: -18px; transform: scaleX(-1) rotate(-12deg); }
+  .corner-rose.bl { bottom: -18px; left: -18px; transform: scaleY(-1) rotate(-12deg); }
+  .corner-rose.br { bottom: -18px; right: -18px; transform: scale(-1, -1) rotate(-12deg); }
+
+  .top-bar { text-align: center; margin-bottom: 10px; }
+  .eq-hero {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 22px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #881337, #be185d);
+    color: #fff;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 1.55rem;
+    font-weight: 600;
+    box-shadow: 0 10px 24px rgba(136, 19, 55, 0.28);
+    margin-bottom: 6px;
+    max-width: 100%;
+  }
+  .eq-hero .dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #fbcfe8;
+  }
+  .phase-text {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #9d174d;
+    min-height: 20px;
+  }
+  .canvas-shell {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1.5px solid rgba(219, 39, 119, 0.35);
+    background: #fffdfd;
+    box-shadow: inset 0 0 36px rgba(244, 114, 182, 0.12);
+  }
+  canvas#scene {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 13px;
+  }
+  button, select {
+    min-height: 38px;
+    padding: 8px 13px;
+    border-radius: 12px;
+    border: none;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    background: linear-gradient(135deg, #be185d, #e11d48);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(190, 24, 93, 0.25);
+    transition: transform 0.15s ease, opacity 0.15s ease;
+    touch-action: manipulation;
+  }
+  button:active { transform: scale(0.96); }
+  button.ghost, select {
+    background: #fff;
+    color: #831843;
+    border: 1.5px solid #f9a8d4;
+    box-shadow: none;
+  }
+  .toast {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #be185d;
+    min-height: 18px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+  .credit {
+    text-align: center;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #9d174d;
+  }
+  @media (max-width: 520px) {
+    body { padding: 18px 8px; }
+    .card {
+      border-radius: 22px;
+      padding: 15px 12px 13px;
+      box-shadow:
+        0 18px 48px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 1.5px rgba(244, 114, 182, 0.45),
+        inset 0 0 0 5px rgba(255, 255, 255, 0.75);
+    }
+    .corner-rose { width: 58px; height: 58px; }
+    .corner-rose.tl, .corner-rose.bl { left: -12px; }
+    .corner-rose.tr, .corner-rose.br { right: -12px; }
+    .corner-rose.tl, .corner-rose.tr { top: -12px; }
+    .corner-rose.bl, .corner-rose.br { bottom: -12px; }
+    .eq-hero { font-size: 1.15rem; padding: 6px 14px; gap: 7px; }
+    .phase-text { font-size: 0.75rem; }
+    .canvas-shell { border-radius: 15px; }
+    .controls { gap: 6px; margin-top: 10px; }
+    button, select {
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      border-radius: 10px;
+      flex: 1 1 calc(33.333% - 6px);
+      min-width: 88px;
+    }
+  }
+  @media (max-width: 380px) {
+    .corner-rose { width: 46px; height: 46px; }
+    .eq-hero { font-size: 1rem; }
+    button, select { flex: 1 1 calc(50% - 6px); font-size: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bgHearts"></canvas>
+<div class="card">
+  <svg class="corner-rose tl" viewBox="0 0 120 120">
+    <path d="M18 96 Q44 74 74 84 Q56 106 18 96 Z" fill="#2d6a4f"/>
+    <path d="M96 18 Q74 44 84 74 Q106 56 96 18 Z" fill="#40916c"/>
+    <circle cx="52" cy="52" r="32" fill="#e11d48"/>
+    <path d="M52 20 C76 20 84 44 76 64 C66 84 36 86 24 68 C14 52 26 24 52 20 Z" fill="#fb7185" opacity="0.65"/>
+    <path d="M52 28 C68 28 74 48 64 62 C54 74 36 72 32 56 C28 42 38 30 52 28 Z" fill="#be123c"/>
+    <path d="M50 37 C60 37 64 50 56 58 C48 64 39 58 40 48 C41 41 45 37 50 37 Z" fill="#881337"/>
+    <path d="M46 49 Q52 41 58 49 Q54 57 48 53" fill="none" stroke="#fecdd3" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+  <svg class="corner-rose tr" viewBox="0 0 120 120">
+    <path d="M18 96 Q44 74 74 84 Q56 106 18 96 Z" fill="#2d6a4f"/>
+    <path d="M96 18 Q74 44 84 74 Q106 56 96 18 Z" fill="#40916c"/>
+    <circle cx="52" cy="52" r="32" fill="#e11d48"/>
+    <path d="M52 20 C76 20 84 44 76 64 C66 84 36 86 24 68 C14 52 26 24 52 20 Z" fill="#fb7185" opacity="0.65"/>
+    <path d="M52 28 C68 28 74 48 64 62 C54 74 36 72 32 56 C28 42 38 30 52 28 Z" fill="#be123c"/>
+    <path d="M50 37 C60 37 64 50 56 58 C48 64 39 58 40 48 C41 41 45 37 50 37 Z" fill="#881337"/>
+    <path d="M46 49 Q52 41 58 49 Q54 57 48 53" fill="none" stroke="#fecdd3" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+  <svg class="corner-rose bl" viewBox="0 0 120 120">
+    <path d="M18 96 Q44 74 74 84 Q56 106 18 96 Z" fill="#2d6a4f"/>
+    <path d="M96 18 Q74 44 84 74 Q106 56 96 18 Z" fill="#40916c"/>
+    <circle cx="52" cy="52" r="32" fill="#e11d48"/>
+    <path d="M52 20 C76 20 84 44 76 64 C66 84 36 86 24 68 C14 52 26 24 52 20 Z" fill="#fb7185" opacity="0.65"/>
+    <path d="M52 28 C68 28 74 48 64 62 C54 74 36 72 32 56 C28 42 38 30 52 28 Z" fill="#be123c"/>
+    <path d="M50 37 C60 37 64 50 56 58 C48 64 39 58 40 48 C41 41 45 37 50 37 Z" fill="#881337"/>
+    <path d="M46 49 Q52 41 58 49 Q54 57 48 53" fill="none" stroke="#fecdd3" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+  <svg class="corner-rose br" viewBox="0 0 120 120">
+    <path d="M18 96 Q44 74 74 84 Q56 106 18 96 Z" fill="#2d6a4f"/>
+    <path d="M96 18 Q74 44 84 74 Q106 56 96 18 Z" fill="#40916c"/>
+    <circle cx="52" cy="52" r="32" fill="#e11d48"/>
+    <path d="M52 20 C76 20 84 44 76 64 C66 84 36 86 24 68 C14 52 26 24 52 20 Z" fill="#fb7185" opacity="0.65"/>
+    <path d="M52 28 C68 28 74 48 64 62 C54 74 36 72 32 56 C28 42 38 30 52 28 Z" fill="#be123c"/>
+    <path d="M50 37 C60 37 64 50 56 58 C48 64 39 58 40 48 C41 41 45 37 50 37 Z" fill="#881337"/>
+    <path d="M46 49 Q52 41 58 49 Q54 57 48 53" fill="none" stroke="#fecdd3" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+  <div class="top-bar">
+    <div class="eq-hero">
+      <span class="dot"></span>
+      <span>x² + (y − 2√|x|)² = 25</span>
+      <span class="dot"></span>
+    </div>
+    <div class="phase-text" id="phaseText">Bước 1/5: Dựng lưới & trục tọa độ nét đứt...</div>
+  </div>
+  <div class="canvas-shell">
+    <canvas id="scene" width="760" height="760"></canvas>
+  </div>
+  <div class="controls">
+    <button id="replayBtn">Vẽ lại</button>
+    <button id="pauseBtn" class="ghost">Tạm dừng</button>
+    <select id="speedSelect">
+      <option value="0.5" selected>Chậm (0.5x)</option>
+      <option value="1">Vừa (1x)</option>
+      <option value="1.6">Nhanh (1.6x)</option>
+    </select>
+    <button id="fillBtn">Tô nhung: Bật</button>
+    <button id="musicBtn" class="ghost">♪ Nhạc: Tắt</button>
+    <button id="shareBtn" class="ghost">📤 Chia sẻ</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="credit">Cre: TrungThanh</div>
+</div>
+<script>
+  const bgCanvas = document.getElementById("bgHearts");
+  const bgCtx = bgCanvas.getContext("2d");
+  let bgW = 0, bgH = 0;
+  function resizeBg() {
+    bgW = bgCanvas.width = window.innerWidth;
+    bgH = bgCanvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeBg);
+  resizeBg();
+  const heartColors = ["#fb7185", "#f472b6", "#fda4af", "#ff2e7e", "#fecdd3"];
+  const particles = Array.from({ length: 30 }, () => ({
+    x: Math.random() * bgW, y: Math.random() * bgH,
+    size: 0.35 + Math.random() * 0.7, speedY: 0.45 + Math.random() * 0.85,
+    driftAmp: 0.4 + Math.random() * 0.85, driftFreq: 0.01 + Math.random() * 0.02,
+    phase: Math.random() * Math.PI * 2, rot: (Math.random() - 0.5) * 0.6,
+    alpha: 0.25 + Math.random() * 0.5,
+    color: heartColors[Math.floor(Math.random() * heartColors.length)]
+  }));
+  function renderBgHearts() {
+    bgCtx.clearRect(0, 0, bgW, bgH);
+    for (const p of particles) {
+      p.y -= p.speedY; p.phase += p.driftFreq; p.x += Math.sin(p.phase) * p.driftAmp;
+      if (p.y < -30) { p.y = bgH + 25; p.x = Math.random() * bgW; }
+      bgCtx.save(); bgCtx.globalAlpha = p.alpha; bgCtx.translate(p.x, p.y);
+      bgCtx.rotate(p.rot + Math.sin(p.phase) * 0.15); bgCtx.scale(p.size, p.size);
+      bgCtx.fillStyle = p.color; bgCtx.beginPath();
+      bgCtx.moveTo(0, 8); bgCtx.bezierCurveTo(-15, -4, -15, -20, 0, -10);
+      bgCtx.bezierCurveTo(15, -20, 15, -4, 0, 8); bgCtx.fill(); bgCtx.restore();
+    }
+    requestAnimationFrame(renderBgHearts);
+  }
+  renderBgHearts();
+
+  let audioCtx = null, musicTimer = null, musicPlaying = false, noteIdx = 0;
+  const melody = [
+    523.25, 659.25, 783.99, 659.25, 493.88, 587.33, 783.99, 587.33,
+    440.00, 523.25, 659.25, 523.25, 349.23, 440.00, 523.25, 440.00
+  ];
+  function playNote(freq) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine"; osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.055, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.95);
+  }
+  document.getElementById("musicBtn").addEventListener("click", () => {
+    const btn = document.getElementById("musicBtn");
+    if (!musicPlaying) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      musicPlaying = true; btn.textContent = "♪ Nhạc: Bật"; btn.classList.remove("ghost");
+      playNote(melody[noteIdx++ % melody.length]);
+      musicTimer = setInterval(() => playNote(melody[noteIdx++ % melody.length]), 560);
+    } else {
+      musicPlaying = false; btn.textContent = "♪ Nhạc: Tắt"; btn.classList.add("ghost");
+      clearInterval(musicTimer); musicTimer = null;
+    }
+  });
+
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+  }
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text); return true;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy"); document.body.removeChild(ta); return ok;
+  }
+  document.getElementById("shareBtn").addEventListener("click", async () => {
+    const url = window.location.href;
+    if (navigator.share && /^https?:/.test(url)) {
+      try {
+        await navigator.share({ title: document.title, text: "Đồ thị trái tim x² + (y − 2√|x|)² = 25 (Cre: TrungThanh)", url });
+        showToast("Đã mở hộp thoại chia sẻ!"); return;
+      } catch (err) { if (err && err.name === "AbortError") return; }
+    }
+    try {
+      const ok = await copyText(url);
+      showToast(ok ? "Đã sao chép link vào bộ nhớ tạm!" : "Hãy tải trang lên hosting để lấy link HTTPS.");
+    } catch { showToast("Hãy tải trang lên hosting để lấy link HTTPS."); }
+  });
+
+  const canvas = document.getElementById("scene");
+  const ctx = canvas.getContext("2d");
+  const phaseText = document.getElementById("phaseText");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = 760, H = 760;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const xMin = -6.8, xMax = 6.8, yMin = -4.8, yMax = 10.8;
+  const toPx = (x) => ((x - xMin) / (xMax - xMin)) * W;
+  const toPy = (y) => H - ((y - yMin) / (yMax - yMin)) * H;
+
+  const N = 320, baseCurve = [], upperCurve = [], lowerCurve = [], heartLoop = [];
+  for (let i = 0; i <= N; i++) {
+    const x = -5 + (10 * i) / N;
+    const b = 2 * Math.sqrt(Math.abs(x));
+    const r = Math.sqrt(Math.max(0, 25 - x * x));
+    baseCurve.push({ x, y: b }); upperCurve.push({ x, y: b + r }); lowerCurve.push({ x, y: b - r });
+  }
+  for (let i = 0; i <= N; i++) heartLoop.push(upperCurve[i]);
+  for (let i = N; i >= 0; i--) heartLoop.push(lowerCurve[i]);
+
+  const faceBadges = [
+    { kind: "heartsFace", x: -2.25, y: 6.75, r: 34, tilt: -0.10 },
+    { kind: "heartEyes",  x:  2.25, y: 6.75, r: 34, tilt:  0.10 },
+    { kind: "starEyes",   x:  0.0,  y: 9.35, r: 28, tilt:  0.00 },
+    { kind: "heartEyes",  x: -5.65, y: 7.45, r: 27, tilt: -0.18 },
+    { kind: "heartsFace", x:  5.65, y: 7.45, r: 27, tilt:  0.18 }
+  ];
+  const loveHearts = [
+    { x: -5.9, y: 9.7, s: 0.65, r: -0.35, c: "#fb7185" }, { x:  5.9, y: 9.7, s: 0.65, r:  0.35, c: "#fb7185" },
+    { x: -4.1, y: 9.9, s: 0.56, r: -0.5,  c: "#f472b6" }, { x:  4.1, y: 9.9, s: 0.56, r:  0.5,  c: "#f472b6" },
+    { x: -5.8, y: 4.5, s: 0.58, r: -0.25, c: "#fda4af" }, { x:  5.8, y: 4.5, s: 0.58, r:  0.25, c: "#fda4af" },
+    { x: -5.5, y: -1.6, s: 0.58, r: -0.4, c: "#f43f5e" }, { x:  5.5, y: -1.6, s: 0.58, r:  0.4, c: "#f43f5e" },
+    { x: -1.5, y: -3.9, s: 0.52, r: -0.2, c: "#fb7185" }, { x:  1.5, y: -3.9, s: 0.52, r:  0.2, c: "#fb7185" }
+  ];
+  const rosesDecor = [
+    { x: -5.85, y: 1.4, s: 0.88 }, { x:  5.85, y: 1.4, s: 0.88 },
+    { x: -3.6, y: -3.6, s: 0.78 }, { x:  3.6, y: -3.6, s: 0.78 }
+  ];
+  const loveIcons = [
+    { type: "envelope", x: -5.4,  y: -3.6, s: 0.88 }, { type: "envelope", x:  5.4,  y: -3.6, s: 0.88 },
+    { type: "arrow",    x:  0.0,  y: 3.1,  s: 1.05 }, { type: "sparkle",  x: -3.8,  y: 8.5,  s: 0.92 },
+    { type: "sparkle",  x:  3.8,  y: 8.5,  s: 0.92 }, { type: "sparkle",  x: -5.9,  y: 6.1,  s: 0.78 },
+    { type: "sparkle",  x:  5.9,  y: 6.1,  s: 0.78 }
+  ];
+
+  let progress = 0, t = 0, playing = true, showFill = true;
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+  function drawMiniHeart(px, py, size, rot, color, alpha = 1) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(px, py); ctx.rotate(rot); ctx.scale(size, size);
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(0, 8); ctx.bezierCurveTo(-15, -4, -15, -20, 0, -10); ctx.bezierCurveTo(15, -20, 15, -4, 0, 8);
+    ctx.fill(); ctx.restore();
+  }
+  function drawStar(px, py, outerR, innerR, color) {
+    ctx.save(); ctx.translate(px, py); ctx.fillStyle = color; ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      i === 0 ? ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  function drawFaceBadge(b, alpha, beat) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(toPx(b.x), toPy(b.y) + Math.sin(t * 2.2) * 3);
+    ctx.rotate(b.tilt); ctx.scale(beat, beat);
+    const r = b.r;
+    const grad = ctx.createRadialGradient(-r * 0.28, -r * 0.3, r * 0.1, 0, 0, r);
+    grad.addColorStop(0, "#fff099"); grad.addColorStop(0.65, "#ffca28"); grad.addColorStop(1, "#f59e0b");
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(244, 63, 94, 0.35)"; ctx.beginPath();
+    ctx.ellipse(-r * 0.56, r * 0.16, r * 0.22, r * 0.12, 0, 0, Math.PI * 2);
+    ctx.ellipse( r * 0.56, r * 0.16, r * 0.22, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+    if (b.kind === "heartEyes") {
+      drawMiniHeart(-r * 0.34, -r * 0.08, r * 0.025, -0.15, "#e11d48", 1);
+      drawMiniHeart( r * 0.34, -r * 0.08, r * 0.025,  0.15, "#e11d48", 1);
+    } else if (b.kind === "starEyes") {
+      drawStar(-r * 0.34, -r * 0.06, r * 0.28, r * 0.12, "#f97316");
+      drawStar( r * 0.34, -r * 0.06, r * 0.28, r * 0.12, "#f97316");
+    } else {
+      ctx.strokeStyle = "#78350f"; ctx.lineWidth = Math.max(2.2, r * 0.085); ctx.lineCap = "round"; ctx.beginPath();
+      ctx.arc(-r * 0.34, r * 0.04, r * 0.2, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      ctx.beginPath(); ctx.arc( r * 0.34, r * 0.04, r * 0.2, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      drawMiniHeart(-r * 0.85, -r * 0.88, r * 0.017, -0.35, "#ff2e7e", 1);
+      drawMiniHeart( r * 0.92, -r * 0.72, r * 0.015,  0.35, "#fb7185", 1);
+      drawMiniHeart( r * 0.22, -r * 1.12, r * 0.013,  0.10, "#f472b6", 1);
+    }
+    ctx.strokeStyle = "#78350f"; ctx.lineWidth = Math.max(2.4, r * 0.09); ctx.lineCap = "round"; ctx.beginPath();
+    ctx.arc(0, r * 0.16, r * 0.44, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke(); ctx.restore();
+  }
+  function drawLoveIcon(item, alpha) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(toPx(item.x), toPy(item.y)); ctx.scale(item.s, item.s);
+    if (item.type === "envelope") {
+      ctx.fillStyle = "#fff1f2"; ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.roundRect(-20, -13, 40, 26, 5); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-20, -13); ctx.lineTo(0, 3); ctx.lineTo(20, -13); ctx.stroke();
+      drawMiniHeart(0, 1, 0.42, 0, "#ff2e7e", 1);
+    } else if (item.type === "arrow") {
+      ctx.rotate(-0.35); ctx.strokeStyle = "#be185d"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-64, 0); ctx.lineTo(64, 0); ctx.stroke();
+      ctx.fillStyle = "#be185d";
+      ctx.beginPath(); ctx.moveTo(72, 0); ctx.lineTo(54, -7); ctx.lineTo(54, 7); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-64, 0); ctx.lineTo(-76, -8); ctx.lineTo(-70, 0); ctx.lineTo(-76, 8); ctx.closePath(); ctx.fill();
+    } else { drawStar(0, 0, 14, 5.5, "#f472b6"); }
+    ctx.restore();
+  }
+  function drawMiniRose(px, py, scale, alpha = 1) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(px, py); ctx.scale(scale, scale);
+    ctx.fillStyle = "#40916c"; ctx.beginPath();
+    ctx.ellipse(-12, 8, 10, 5, -0.5, 0, Math.PI * 2); ctx.ellipse(12, 8, 10, 5, 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#e11d48"; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fb7185"; ctx.beginPath(); ctx.arc(-4, -2, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#9f1239"; ctx.beginPath(); ctx.arc(2, 1, 6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  function drawDashedSeries(pts, p, color, width = 2.2) {
+    const count = Math.floor(p * pts.length);
+    if (count < 2) return;
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash([7, 7]); ctx.lineDashOffset = -t * 14; ctx.beginPath();
+    for (let i = 0; i < count; i++) {
+      const px = toPx(pts[i].x), py = toPy(pts[i].y);
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  function render() {
+    t += 0.035; ctx.clearRect(0, 0, W, H);
+    const pGrid = clamp01(progress / 0.14), pBase = clamp01((progress - 0.14) / 0.20);
+    const pUpper = clamp01((progress - 0.34) / 0.20), pLower = clamp01((progress - 0.54) / 0.18);
+    const pMain = clamp01((progress - 0.72) / 0.28);
+
+    if (progress < 0.14) phaseText.textContent = "Bước 1/5: Dựng lưới & trục tọa độ nét đứt...";
+    else if (progress < 0.34) phaseText.textContent = "Bước 2/5: Nét đứt trục đối xứng & đường y = 2√|x|...";
+    else if (progress < 0.54) phaseText.textContent = "Bước 3/5: Nét đứt nhánh trên y = 2√|x| + √(25 − x²)...";
+    else if (progress < 0.72) phaseText.textContent = "Bước 4/5: Nét đứt nhánh dưới y = 2√|x| − √(25 − x²)...";
+    else if (progress < 1) phaseText.textContent = "Bước 5/5: Vẽ nét chính trái tim & trang trí...";
+    else phaseText.textContent = "Hoàn tất — 🥰 😍 🤩 Trái tim toán học đắm đuối";
+
+    ctx.save(); ctx.globalAlpha = pGrid; ctx.strokeStyle = "rgba(219, 39, 119, 0.16)"; ctx.setLineDash([4, 6]); ctx.lineWidth = 1;
+    for (let x = -6; x <= 6; x++) { ctx.beginPath(); ctx.moveTo(toPx(x), H); ctx.lineTo(toPx(x), H - H * pGrid); ctx.stroke(); }
+    for (let y = -4; y <= 10; y++) { ctx.beginPath(); ctx.moveTo(0, toPy(y)); ctx.lineTo(W * pGrid, toPy(y)); ctx.stroke(); }
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(131, 24, 67, 0.65)"; ctx.lineWidth = 1.6; ctx.beginPath();
+    ctx.moveTo(14, toPy(0)); ctx.lineTo(W - 14, toPy(0)); ctx.moveTo(toPx(0), H - 14); ctx.lineTo(toPx(0), 14); ctx.stroke();
+
+    if (pBase > 0) {
+      ctx.save(); ctx.strokeStyle = "rgba(190, 24, 93, 0.45)"; ctx.setLineDash([6, 6]); ctx.beginPath();
+      ctx.moveTo(toPx(0), toPy(-4.5)); ctx.lineTo(toPx(0), toPy(10.5)); ctx.stroke(); ctx.restore();
+      drawDashedSeries(baseCurve, pBase, "rgba(219, 39, 119, 0.65)", 2);
+    }
+    drawDashedSeries(upperCurve, pUpper, "rgba(244, 63, 94, 0.72)", 2.2);
+    drawDashedSeries(lowerCurve, pLower, "rgba(157, 23, 77, 0.72)", 2.2);
+
+    const pulse = 1 + (pMain >= 1 ? Math.sin(t * 2.2) * 0.015 : 0);
+    if (pMain > 0) {
+      if (showFill && pMain > 0.35) {
+        const fa = clamp01((pMain - 0.35) / 0.65);
+        ctx.save(); ctx.beginPath();
+        heartLoop.forEach((pt, i) => {
+          const px = toPx(pt.x * pulse), py = toPy(2.6 + (pt.y - 2.6) * pulse);
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        const grad = ctx.createRadialGradient(toPx(0), toPy(5), 25, toPx(0), toPy(2.5), 310);
+        grad.addColorStop(0, `rgba(255, 77, 141, ${0.36 * fa})`); grad.addColorStop(1, `rgba(136, 19, 55, ${0.32 * fa})`);
+        ctx.fillStyle = grad; ctx.fill(); ctx.restore();
+      }
+      const count = Math.max(2, Math.floor(pMain * heartLoop.length));
+      const strokeGrad = ctx.createLinearGradient(0, toPy(10.2), 0, toPy(-4.2));
+      strokeGrad.addColorStop(0, "#ff2e7e"); strokeGrad.addColorStop(0.55, "#e11d48"); strokeGrad.addColorStop(1, "#881337");
+      ctx.save(); ctx.shadowColor = "rgba(225, 29, 72, 0.4)"; ctx.shadowBlur = 16; ctx.strokeStyle = strokeGrad;
+      ctx.lineWidth = 5.6; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
+      for (let i = 0; i < count; i++) {
+        const pt = heartLoop[i];
+        const px = toPx(pt.x * pulse), py = toPy(2.6 + (pt.y - 2.6) * pulse);
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      if (pMain >= 1) ctx.closePath();
+      ctx.stroke(); ctx.restore();
+      if (pMain < 1) {
+        const tip = heartLoop[Math.min(count - 1, heartLoop.length - 1)];
+        drawMiniHeart(toPx(tip.x * pulse), toPy(2.6 + (tip.y - 2.6) * pulse), 1.05, Math.sin(t * 6) * 0.25, "#ff4d8d", 0.95);
+      }
+    }
+    const decorAlpha = clamp01((progress - 0.55) / 0.45);
+    if (decorAlpha > 0) {
+      loveHearts.forEach((h, i) => drawMiniHeart(toPx(h.x), toPy(h.y) + Math.sin(t * 2 + i) * 5, h.s, h.r + Math.sin(t + i) * 0.08, h.c, decorAlpha * 0.92));
+      rosesDecor.forEach((r, i) => drawMiniRose(toPx(r.x), toPy(r.y) + Math.cos(t * 1.6 + i) * 4, r.s, decorAlpha * 0.95));
+      loveIcons.forEach((item) => drawLoveIcon(item, decorAlpha * 0.94));
+      const beat = 1 + Math.sin(t * 3.0) * 0.06;
+      faceBadges.forEach((b) => drawFaceBadge(b, decorAlpha, beat));
+    }
+    if (playing && progress < 1) {
+      const speed = parseFloat(document.getElementById("speedSelect").value);
+      progress = Math.min(1, progress + 0.0018 * speed);
+    }
+    requestAnimationFrame(render);
+  }
+  document.getElementById("replayBtn").addEventListener("click", () => {
+    progress = 0; playing = true; document.getElementById("pauseBtn").textContent = "Tạm dừng";
+  });
+  document.getElementById("pauseBtn").addEventListener("click", (e) => {
+    playing = !playing; e.target.textContent = playing ? "Tạm dừng" : "Chạy tiếp";
+  });
+  document.getElementById("fillBtn").addEventListener("click", (e) => {
+    showFill = !showFill;
+    e.target.textContent = showFill ? "Tô nhung: Bật" : "Tô nhung: Tắt";
+    e.target.classList.toggle("ghost", !showFill);
+  });
+  render();
+</script>
+</body>
+</html>
